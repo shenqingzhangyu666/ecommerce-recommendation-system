@@ -1,56 +1,131 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}用户注册 - {{ block.super }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+    main.container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 200px);
+    }
+    footer {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        color: #ffffff;
+    }
+    footer p {
+        margin: 0;
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="mb-0">用户注册</h4>
-            </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="id_username" class="form-label">用户名</label>
-                        {{ form.username }}
-                        {% if form.username.errors %}
-                            <div class="text-danger">{{ form.username.errors }}</div>
-                        {% endif %}
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-card-header">
+            <h4>用户注册</h4>
+        </div>
+        <div class="auth-card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="auth-form-group">
+                    <label for="id_username">用户名</label>
+                    <input 
+                        type="text" 
+                        name="username" 
+                        id="id_username" 
+                        placeholder="请输入用户名"
+                        required
+                        autofocus
+                        value="{{ form.username.value|default:'' }}"
+                    >
+                    {% if form.username.errors %}
+                        <span class="auth-error">{{ form.username.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="id_email">邮箱</label>
+                    <input 
+                        type="email" 
+                        name="email" 
+                        id="id_email" 
+                        placeholder="请输入邮箱"
+                        required
+                        value="{{ form.email.value|default:'' }}"
+                    >
+                    {% if form.email.errors %}
+                        <span class="auth-error">{{ form.email.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="id_phone">手机号（可选）</label>
+                    <input 
+                        type="text" 
+                        name="phone" 
+                        id="id_phone" 
+                        placeholder="请输入手机号（可选）"
+                        maxlength="11"
+                        value="{{ form.phone.value|default:'' }}"
+                    >
+                    {% if form.phone.errors %}
+                        <span class="auth-error">{{ form.phone.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="id_password1">密码</label>
+                    <input 
+                        type="password" 
+                        name="password1" 
+                        id="id_password1" 
+                        placeholder="请输入密码"
+                        required
+                    >
+                    {% if form.password1.errors %}
+                        <span class="auth-error">{{ form.password1.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="id_password2">确认密码</label>
+                    <input 
+                        type="password" 
+                        name="password2" 
+                        id="id_password2" 
+                        placeholder="请再次输入密码"
+                        required
+                    >
+                    {% if form.password2.errors %}
+                        <span class="auth-error">{{ form.password2.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if form.non_field_errors %}
+                    <div class="auth-alert alert-danger">
+                        {{ form.non_field_errors.0 }}
                     </div>
-                    <div class="mb-3">
-                        <label for="id_email" class="form-label">邮箱</label>
-                        {{ form.email }}
-                        {% if form.email.errors %}
-                            <div class="text-danger">{{ form.email.errors }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="mb-3">
-                        <label for="id_phone" class="form-label">手机号（可选）</label>
-                        {{ form.phone }}
-                    </div>
-                    <div class="mb-3">
-                        <label for="id_password1" class="form-label">密码</label>
-                        {{ form.password1 }}
-                        {% if form.password1.errors %}
-                            <div class="text-danger">{{ form.password1.errors }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="mb-3">
-                        <label for="id_password2" class="form-label">确认密码</label>
-                        {{ form.password2 }}
-                        {% if form.password2.errors %}
-                            <div class="text-danger">{{ form.password2.errors }}</div>
-                        {% endif %}
-                    </div>
-                    <button type="submit" class="btn btn-primary w-100">注册</button>
-                </form>
-                <hr>
-                <p class="text-center">
-                    已有账号？<a href="{% url 'users:login' %}">立即登录</a>
-                </p>
-            </div>
+                {% endif %}
+                
+                <button type="submit" class="auth-submit-btn">注 册</button>
+            </form>
+            
+            <hr class="auth-divider">
+            
+            <p class="auth-link-text">
+                已有账号？<a href="{% url 'users:login' %}">立即登录</a>
+            </p>
         </div>
     </div>
 </div>

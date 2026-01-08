@@ -1,43 +1,87 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}用户登录 - {{ block.super }}{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+    }
+    main.container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 200px);
+    }
+    footer {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        color: #ffffff;
+    }
+    footer p {
+        margin: 0;
+        opacity: 0.9;
+    }
+</style>
+{% endblock %}
+
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header">
-                <h4 class="mb-0">用户登录</h4>
-            </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
-                    <div class="mb-3">
-                        <label for="id_username" class="form-label">用户名/邮箱</label>
-                        {{ form.username }}
-                        {% if form.username.errors %}
-                            <div class="text-danger">{{ form.username.errors }}</div>
-                        {% endif %}
-                    </div>
-                    <div class="mb-3">
-                        <label for="id_password" class="form-label">密码</label>
-                        {{ form.password }}
-                        {% if form.password.errors %}
-                            <div class="text-danger">{{ form.password.errors }}</div>
-                        {% endif %}
-                    </div>
-                    {% if form.non_field_errors %}
-                        <div class="alert alert-danger">
-                            {{ form.non_field_errors }}
-                        </div>
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-card-header">
+            <h4>用户登录</h4>
+        </div>
+        <div class="auth-card-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="auth-form-group">
+                    <label for="id_username">用户名/邮箱</label>
+                    <input 
+                        type="text" 
+                        name="username" 
+                        id="id_username" 
+                        placeholder="请输入用户名或邮箱"
+                        required
+                        autofocus
+                        value="{{ form.username.value|default:'' }}"
+                    >
+                    {% if form.username.errors %}
+                        <span class="auth-error">{{ form.username.errors.0 }}</span>
                     {% endif %}
-                    <button type="submit" class="btn btn-primary w-100">登录</button>
-                </form>
-                <hr>
-                <p class="text-center">
-                    还没有账号？<a href="{% url 'users:register' %}">立即注册</a>
-                </p>
-            </div>
+                </div>
+                
+                <div class="auth-form-group">
+                    <label for="id_password">密码</label>
+                    <input 
+                        type="password" 
+                        name="password" 
+                        id="id_password" 
+                        placeholder="请输入密码"
+                        required
+                    >
+                    {% if form.password.errors %}
+                        <span class="auth-error">{{ form.password.errors.0 }}</span>
+                    {% endif %}
+                </div>
+                
+                {% if form.non_field_errors %}
+                    <div class="auth-alert alert-danger">
+                        {{ form.non_field_errors.0 }}
+                    </div>
+                {% endif %}
+                
+                <button type="submit" class="auth-submit-btn">登录</button>
+            </form>
+            
+            <hr class="auth-divider">
+            
+            <p class="auth-link-text">
+                还没有账号？<a href="{% url 'users:register' %}">立即注册</a>
+            </p>
         </div>
     </div>
 </div>
