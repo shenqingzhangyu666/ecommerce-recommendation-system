@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}个性化推荐 - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4>
+            <i class="bi bi-stars"></i> 为您推荐
+        </h4>
+        <p class="text-muted mb-0">基于GRU4Rec深度学习模型的个性化推荐</p>
+    </div>
+    <div class="card-body">
+        {% if recommendations %}
+            <div class="row">
+                {% for product, score in recommendations %}
+                    <div class="col-md-3 mb-4">
+                        <div class="card h-100">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" class="card-img-top" 
+                                     alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                                     style="height: 200px;">
+                                    <i class="bi bi-image text-white" style="font-size: 3rem;"></i>
+                                </div>
+                            {% endif %}
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title">{{ product.name }}</h6>
+                                <p class="card-text text-muted small">{{ product.description|truncatewords:10 }}</p>
+                                <div class="mt-auto">
+                                    <p class="card-text">
+                                        <span class="text-danger fw-bold">¥{{ product.price }}</span>
+                                        <span class="badge bg-info float-end">推荐度: {{ score|floatformat:2 }}</span>
+                                    </p>
+                                    <a href="{% url 'products:product_detail' product.pk %}" 
+                                       class="btn btn-primary w-100">查看详情</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle" style="font-size: 3rem;"></i>
+                <p class="mt-3">暂无推荐，请先浏览一些商品</p>
+                <a href="{% url 'products:product_list' %}" class="btn btn-primary">去浏览商品</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
+
+

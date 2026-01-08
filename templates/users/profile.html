@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}个人中心 - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if user.avatar %}
+                    <img src="{{ user.avatar.url }}" class="rounded-circle mb-3" 
+                         alt="头像" style="width: 100px; height: 100px; object-fit: cover;">
+                {% else %}
+                    <i class="bi bi-person-circle" style="font-size: 5rem;"></i>
+                {% endif %}
+                <h5>{{ user.username }}</h5>
+                <p class="text-muted">{{ user.email }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header">
+                <h5>个人信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <tr>
+                        <th>用户名</th>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th>邮箱</th>
+                        <td>{{ user.email }}</td>
+                    </tr>
+                    <tr>
+                        <th>手机号</th>
+                        <td>{{ user.phone|default:"未设置" }}</td>
+                    </tr>
+                    {% if profile %}
+                        <tr>
+                            <th>真实姓名</th>
+                            <td>{{ profile.real_name|default:"未设置" }}</td>
+                        </tr>
+                        <tr>
+                            <th>性别</th>
+                            <td>{{ profile.get_gender_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>生日</th>
+                            <td>{{ profile.birthday|default:"未设置" }}</td>
+                        </tr>
+                        <tr>
+                            <th>地址</th>
+                            <td>{{ profile.address|default:"未设置" }}</td>
+                        </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
