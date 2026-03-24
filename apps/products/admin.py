@@ -11,7 +11,7 @@ class CategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ('name', 'category', 'price', 'stock', 'view_count', 'created_at')
+    list_display = ('id', 'name', 'category', 'price', 'stock', 'view_count', 'favorite_count', 'created_at')
     list_filter = ('category', 'created_at')
     search_fields = ('name', 'description')
     readonly_fields = ('view_count', 'favorite_count')

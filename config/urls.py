@@ -5,9 +5,21 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+from apps.common import custom_admin_views
 
 urlpatterns = [
+    # Django 内置后台
     path('admin/', admin.site.urls),
+    path('admin-dashboard/', custom_admin_views.admin_dashboard, name='custom_admin_dashboard'),
+    path('admin-dashboard', custom_admin_views.admin_dashboard, name='custom_admin_dashboard_noslash'),
+
+    # Custom Admin API（独立于 Django Admin）
+    path('api/admin/products', custom_admin_views.api_admin_products, name='api_admin_products'),
+    path('api/admin/products/', custom_admin_views.api_admin_products, name='api_admin_products_slash'),
+    path('api/admin/behaviors', custom_admin_views.api_admin_behaviors, name='api_admin_behaviors_get'),
+    path('api/admin/behaviors/', custom_admin_views.api_admin_behaviors, name='api_admin_behaviors_get_slash'),
+    path('api/admin/products/<int:product_id>', custom_admin_views.api_admin_product_detail, name='api_admin_product_detail'),
+    path('api/admin/products/<int:product_id>/', custom_admin_views.api_admin_product_detail, name='api_admin_product_detail_slash'),
     path('', include('apps.products.urls')),
     path('users/', include('apps.users.urls')),
     path('cart/', include('apps.cart.urls')),

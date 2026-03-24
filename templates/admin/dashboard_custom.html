@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+
+{% block title %}后台管理 - {{ block.super }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-shell {
+        display: grid;
+        grid-template-columns: 220px 1fr;
+        gap: 16px;
+    }
+    .dash-menu,
+    .dash-panel {
+        background: #fff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 12px;
+    }
+    .dash-menu {
+        padding: 12px;
+        height: fit-content;
+        position: sticky;
+        top: 16px;
+    }
+    .dash-menu .menu-btn {
+        width: 100%;
+        text-align: left;
+        margin-bottom: 8px;
+    }
+    .dash-panel {
+        padding: 16px;
+    }
+    .dash-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+    }
+    .table td,
+    .table th {
+        vertical-align: middle;
+    }
+    .muted-mini {
+        color: rgba(0, 0, 0, 0.6);
+        font-size: 12px;
+    }
+    @media (max-width: 992px) {
+        .dashboard-shell {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="adminApp">
+    <div class="dashboard-shell">
+        <aside class="dash-menu">
+            <h6 class="mb-3">管理菜单</h6>
+            <button class="btn menu-btn" :class="tab==='products' ? 'btn-primary' : 'btn-outline-primary'" @click="tab='products'">商品管理</button>
+            <button class="btn menu-btn" :class="tab==='behaviors' ? 'btn-primary' : 'btn-outline-primary'" @click="tab='behaviors'">行为日志</button>
+            <div class="muted-mini mt-2">仅限管理员访问</div>
+        </aside>
+
+        <section class="dash-panel">
+            <div v-if="error" class="alert alert-danger">[[ error ]]</div>
+
+            <div v-if="tab==='products'">
+                <div class="dash-head">
+                    <div>
+                        <h4 class="mb-1">商品管理</h4>
+                        <div class="muted-mini">新增 / 编辑 / 删除商品</div>
+                    </div>
+                    <button class="btn btn-success" @click="openCreate">新增商品</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>价格</th>
+                                <th>库存</th>
+                                <th>浏览/收藏</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="p in products" :key="p.id">
+                                <td>[[ p.id ]]</td>
+                                <td>
+                                    <div>[[ p.name ]]</div>
+                                    <div class="muted-mini text-truncate" style="max-width: 260px;">[[ p.description ]]</div>
+                                </td>
+                                <td>¥ [[ p.price ]]</td>
+                                <td>[[ p.stock ]]</td>
+                                <td>[[ p.view_count ]] / [[ p.favorite_count ]]</td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary me-2" @click="openEdit(p)">编辑</button>
+                                    <button class="btn btn-sm btn-outline-danger" @click="removeProduct(p.id)">删除</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div v-if="tab==='behaviors'">
+                <div class="dash-head">
+                    <div>
+                        <h4 class="mb-1">用户行为日志</h4>
+                        <div class="muted-mini">展示 `UserBehaviorLog` 数据</div>
+                    </div>
+                    <button class="btn btn-outline-primary" @click="fetchBehaviors">刷新</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>用户</th>
+                                <th>商品</th>
+                                <th>行为</th>
+                                <th>会话</th>
+                                <th>时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="b in behaviors" :key="b.id">
+                                <td>[[ b.id ]]</td>
+                                <td>[[ b.username ]] (#[[ b.user_id ]])</td>
+                                <td>[[ b.product_name ]] (#[[ b.product_id ]])</td>
+                                <td><span class="badge text-bg-info">[[ b.behavior_type ]]</span></td>
+                                <td>[[ b.session_id || '-' ]]</td>
+                                <td>[[ b.created_at ]]</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">[[ form.id ? '编辑商品' : '新增商品' ]]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">商品名称</label>
+                        <input class="form-control" v-model.trim="form.name">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">价格</label>
+                        <input type="number" class="form-control" v-model.number="form.price" min="0" step="0.01">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">库存</label>
+                        <input type="number" class="form-control" v-model.number="form.stock" min="0" step="1">
+                    </div>
+                    <div>
+                        <label class="form-label">描述</label>
+                        <textarea class="form-control" rows="3" v-model.trim="form.description"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button class="btn btn-primary" @click="submitProduct">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/vue@3.4.38/dist/vue.global.prod.js"></script>
+<script>
+    (() => {
+        const { createApp } = Vue;
+        createApp({
+            delimiters: ['[[', ']]'],
+            data() {
+                return {
+                    tab: 'products',
+                    products: [],
+                    behaviors: [],
+                    error: '',
+                    form: { id: null, name: '', description: '', price: 0, stock: 0 },
+                    modal: null,
+                };
+            },
+            mounted() {
+                this.modal = new bootstrap.Modal(document.getElementById('productModal'));
+                this.fetchProducts();
+                this.fetchBehaviors();
+            },
+            methods: {
+                async request(url, options = {}) {
+                    const resp = await fetch(url, {
+                        credentials: 'same-origin',
+                        headers: { 'Content-Type': 'application/json' },
+                        ...options,
+                    });
+                    const data = await resp.json().catch(() => ({}));
+                    if (!resp.ok || data.ok === false) {
+                        throw new Error(data.error || ('请求失败: ' + resp.status));
+                    }
+                    return data;
+                },
+                async fetchProducts() {
+                    try {
+                        const data = await this.request('/api/admin/products');
+                        this.products = data.items || [];
+                    } catch (e) {
+                        this.error = e.message;
+                    }
+                },
+                async fetchBehaviors() {
+                    try {
+                        const data = await this.request('/api/admin/behaviors');
+                        this.behaviors = data.items || [];
+                    } catch (e) {
+                        this.error = e.message;
+                    }
+                },
+                openCreate() {
+                    this.form = { id: null, name: '', description: '', price: 0, stock: 0 };
+                    this.modal.show();
+                },
+                openEdit(p) {
+                    this.form = { id: p.id, name: p.name, description: p.description || '', price: Number(p.price), stock: p.stock };
+                    this.modal.show();
+                },
+                async submitProduct() {
+                    try {
+                        if (!this.form.name) {
+                            throw new Error('商品名称不能为空');
+                        }
+                        if (this.form.id) {
+                            await this.request('/api/admin/products/' + this.form.id, {
+                                method: 'PUT',
+                                body: JSON.stringify(this.form),
+                            });
+                        } else {
+                            await this.request('/api/admin/products', {
+                                method: 'POST',
+                                body: JSON.stringify(this.form),
+                            });
+                        }
+                        this.modal.hide();
+                        await this.fetchProducts();
+                    } catch (e) {
+                        this.error = e.message;
+                    }
+                },
+                async removeProduct(id) {
+                    if (!confirm('确认删除该商品？')) {
+                        return;
+                    }
+                    try {
+                        await this.request('/api/admin/products/' + id, { method: 'DELETE' });
+                        await this.fetchProducts();
+                    } catch (e) {
+                        this.error = e.message;
+                    }
+                },
+            },
+        }).mount('#adminApp');
+    })();
+</script>
+{% endblock %}
+
